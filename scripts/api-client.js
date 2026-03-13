@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getAuthenticatedHeaders, tryGetAuthenticatedHeaders, fetchAadvid } from './auth-helper.js';
+import { AccountManager } from './account-manager.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -22,16 +23,35 @@ try {
   process.exit(1);
 }
 
-// 缓存 aadvid
-let cachedAadvid = null;
+// ─── 多账号管理器 ───────────────────────────────────────────
+// 使用 config.accounts 中的预配置 cookie + aadvid，跳过 fetchAadvid 调用
+
+let accountManager = null;
+
+if (config.accounts && config.accounts.length > 0) {
+  accountManager = new AccountManager(config.accounts);
+} else if (config.cookie) {
+  // 向后兼容：单 cookie 模式（不推荐）
+  accountManager = new AccountManager([{ name: 'default', aadvid: '', cookie: config.cookie }]);
+}
 
 /**
- * 获取 aadvid
+ * 获取认证请求头 + aadvid（通过账号管理器）
+ * 使用预配置的 aadvid，不调用 fetchAadvid API
+ * @returns {Promise<{headers: Object, aadvid: string}>}
  */
-async function getAadvid(headers) {
-  if (cachedAadvid) return cachedAadvid;
-  cachedAadvid = await fetchAadvid(headers);
-  return cachedAadvid;
+async function getAuthHeaders() {
+  if (accountManager) {
+    const cookie = accountManager.getCookie();
+    const aadvid = accountManager.getAadvid();
+    const headers = await getAuthenticatedHeaders(cookie, aadvid || null);
+    return { headers, aadvid: aadvid || headers['aadvid'] || '' };
+  }
+  // 无账号配置时回退到旧流程
+  const headers = await tryGetAuthenticatedHeaders();
+  if (!headers) throw new Error('认证失败，请在 config.json 中配置 accounts');
+  const aadvid = await fetchAadvid(headers);
+  return { headers, aadvid: aadvid || '' };
 }
 
 /**
@@ -57,12 +77,7 @@ async function sleepWithJitter(baseMs) {
  */
 export async function getTaskList(page = 1, limit = 12) {
   try {
-    const headers = await tryGetAuthenticatedHeaders();
-    if (!headers) {
-      throw new Error('认证失败，无法获取任务列表');
-    }
-    
-    const aadvid = await getAadvid(headers);
+    const { headers, aadvid } = await getAuthHeaders();
     const url = `${config.apiBaseUrl}/motor/ad/match_talent_api/task/square/task/list?aadvid=${aadvid}`;
     
     const data = {
@@ -76,12 +91,14 @@ export async function getTaskList(page = 1, limit = 12) {
     });
 
     if (response.data && response.data.status === 0 && response.data.message === 'success') {
+      if (accountManager) accountManager.onSuccess();
       return response.data.data?.task_list || [];
     }
-    
+
     console.warn('获取任务列表失败:', response.data?.message || '未知错误');
     return [];
   } catch (err) {
+    if (accountManager) accountManager.onError();
     console.error('请求任务列表出错:', err.message);
     throw err;
   }
@@ -94,12 +111,7 @@ export async function getTaskList(page = 1, limit = 12) {
  */
 export async function getTaskDetail(taskId) {
   try {
-    const headers = await tryGetAuthenticatedHeaders();
-    if (!headers) {
-      throw new Error('认证失败，无法获取任务详情');
-    }
-    
-    const aadvid = await getAadvid(headers);
+    const { headers, aadvid } = await getAuthHeaders();
     const url = `${config.apiBaseUrl}/motor/ad/match_talent_api/task/square/task/detail?aadvid=${aadvid}&task_id=${taskId}`;
     
     const response = await axios.get(url, {
@@ -108,12 +120,14 @@ export async function getTaskDetail(taskId) {
     });
 
     if (response.data && response.data.status === 0 && response.data.message === 'success') {
+      if (accountManager) accountManager.onSuccess();
       return response.data.data;
     }
-    
+
     console.warn(`获取任务详情失败 [${taskId}]:`, response.data?.message || '未知错误');
     return null;
   } catch (err) {
+    if (accountManager) accountManager.onError();
     console.error(`请求任务详情出错 [${taskId}]:`, err.message);
     throw err;
   }
@@ -128,12 +142,7 @@ export async function getTaskDetail(taskId) {
  */
 export async function getTaskArticles(taskId, page = 1, limit = 10) {
   try {
-    const headers = await tryGetAuthenticatedHeaders();
-    if (!headers) {
-      throw new Error('认证失败，无法获取文章列表');
-    }
-    
-    const aadvid = await getAadvid(headers);
+    const { headers, aadvid } = await getAuthHeaders();
     const url = `${config.apiBaseUrl}/motor/ad/match_talent_api/task/square/task/content/detail?aadvid=${aadvid}`;
     
     const data = {
@@ -148,6 +157,7 @@ export async function getTaskArticles(taskId, page = 1, limit = 10) {
     });
 
     if (response.data && response.data.status === 0 && response.data.message === 'success') {
+      if (accountManager) accountManager.onSuccess();
       const respData = response.data.data || {};
       const list = respData.task_list || [];
       // 尝试不同的总数字段名
@@ -160,6 +170,7 @@ export async function getTaskArticles(taskId, page = 1, limit = 10) {
     console.warn(`获取任务文章列表失败 [${taskId}]:`, response.data?.message || '未知错误');
     return { list: [], total: 0, hasMore: false, page };
   } catch (err) {
+    if (accountManager) accountManager.onError();
     console.error(`请求任务文章列表出错 [${taskId}]:`, err.message);
     throw err;
   }
@@ -259,4 +270,4 @@ export function getProxy() {
   return config.proxyPool[index];
 }
 
-export { config, sleepWithJitter };
+export { config, sleepWithJitter, accountManager };

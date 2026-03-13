@@ -40,13 +40,15 @@ export function generateNonce() {
 /**
  * 获取认证 token
  * @param {string} nonce - 随机 nonce
+ * @param {string} [cookie] - 账号 cookie（不传则使用 config.cookie）
  * @returns {Promise<string>} token
  */
-export async function fetchToken(nonce) {
+export async function fetchToken(nonce, cookie = null) {
+  const useCookie = cookie || config.cookie || '';
   try {
     const response = await axios.get(`${TOKEN_URL}?nonce=${nonce}`, {
       headers: {
-        'Cookie': config.cookie,
+        'Cookie': useCookie,
         'User-Agent': USER_AGENT,
         'Accept': 'application/json, text/plain, */*',
         'Referer': 'https://mp.dcdapp.com/profile_v2/income/income-center/juguang-detail',
@@ -57,11 +59,10 @@ export async function fetchToken(nonce) {
     if (response.status === 200 && response.data?.status === 0) {
       const token = response.data.data?.token;
       if (token) {
-        console.log('✅ 认证 token 获取成功');
         return token;
       }
     }
-    
+
     console.warn('Token API 返回错误:', response.data?.message || '未知错误');
     return '';
   } catch (err) {
@@ -100,19 +101,21 @@ export async function fetchAadvid(headers) {
 
 /**
  * 获取完整的认证请求头
+ * @param {string} [cookie] - 账号 cookie（不传则使用 config.cookie）
+ * @param {string} [aadvid] - 预配置的 aadvid（不传则调用 fetchAadvid API）
  * @returns {Promise<Object>} 认证请求头
  */
-export async function getAuthenticatedHeaders() {
+export async function getAuthenticatedHeaders(cookie = null, aadvid = null) {
+  const useCookie = cookie || config.cookie || '';
   const nonce = generateNonce();
-  console.log(`生成 nonce: ${nonce}`);
-  
-  const token = await fetchToken(nonce);
+
+  const token = await fetchToken(nonce, useCookie);
   if (!token) {
     throw new Error('获取认证 token 失败，请检查 cookie 是否过期');
   }
-  
+
   const headers = {
-    'Cookie': config.cookie,
+    'Cookie': useCookie,
     'User-Agent': USER_AGENT,
     'Accept': 'application/json, text/plain, */*',
     'Content-Type': 'application/json',
@@ -121,13 +124,18 @@ export async function getAuthenticatedHeaders() {
     'ad-match-talent-nonce': nonce,
     'light-talent-price-v2': '1',
   };
-  
-  // 获取 aadvid
-  const aadvid = await fetchAadvid(headers);
+
   if (aadvid) {
+    // 使用预配置的 aadvid（跳过 API 调用）
     headers['aadvid'] = aadvid;
+  } else {
+    // 回退：从 API 获取 aadvid
+    const fetchedAadvid = await fetchAadvid(headers);
+    if (fetchedAadvid) {
+      headers['aadvid'] = fetchedAadvid;
+    }
   }
-  
+
   return headers;
 }
 
@@ -149,16 +157,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('========================================');
   console.log('懂车帝认证测试');
   console.log('========================================\n');
-  
-  getAuthenticatedHeaders()
+
+  const account = config.accounts?.[0];
+  const cookie = account?.cookie || config.cookie;
+  const aadvid = account?.aadvid ? String(account.aadvid) : null;
+
+  if (account) {
+    console.log(`使用账号: ${account.name} (aadvid: ${aadvid || '未配置'})`);
+  }
+
+  getAuthenticatedHeaders(cookie, aadvid)
     .then(headers => {
-      console.log('\n✅ 认证成功！');
+      console.log('\n认证成功！');
       console.log('请求头:');
-      console.log(JSON.stringify(headers, null, 2));
+      // 不输出完整 cookie（太长）
+      const display = { ...headers, Cookie: headers.Cookie?.substring(0, 50) + '...' };
+      console.log(JSON.stringify(display, null, 2));
       process.exit(0);
     })
     .catch(err => {
-      console.error('\n❌ 认证失败:', err.message);
+      console.error('\n认证失败:', err.message);
       process.exit(1);
     });
 }

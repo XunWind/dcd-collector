@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { config, sleepWithJitter, getTaskDetail, getAllTaskArticles } from './api-client.js';
+import { config, sleepWithJitter, getTaskDetail, getAllTaskArticles, accountManager } from './api-client.js';
 import { fetchArticleWithPage } from './article-fetcher.js';
 import { BrowserPool } from './browser-pool.js';
 import { discoverEligibleTasks } from './task-discoverer.js';
@@ -492,6 +492,9 @@ async function main() {
   console.log('╚══════════════════════════════════════════════════════════╝');
   console.log(`配置: 最多 ${opts.maxTasks} 个任务, ${opts.concurrency} 并行, ${opts.withinDays} 天内`);
   console.log(`输出: ${outputDir}`);
+  if (accountManager) {
+    console.log(`账号: ${accountManager.totalCount} 个 (${config.accounts.map(a => a.name).join(', ')})`);
+  }
   if (opts.resume) console.log('模式: 断点续采');
   if (opts.dryRun) console.log('模式: Dry Run（仅发现任务）');
   console.log();
@@ -614,6 +617,13 @@ async function main() {
     }
   }
 
+  // ── 速度优化：代理 + 多账号启用时缩短请求间隔 ──
+  if (proxyManager) {
+    const originalInterval = config.requestInterval;
+    config.requestInterval = Math.max(800, Math.floor(originalInterval * 0.5));
+    console.log(`[速度优化] 代理已启用，请求间隔: ${originalInterval}ms → ${config.requestInterval}ms`);
+  }
+
   console.log('\n── 阶段2b: 初始化浏览器池 ──');
   const proxyUrl = proxyManager ? proxyManager.getProxyUrl() : null;
   const pool = new BrowserPool(opts.concurrency, {}, proxyUrl);
@@ -656,6 +666,11 @@ async function main() {
       // 每个新任务前切换代理节点（分散 IP 压力）
       if (proxyManager) {
         try { await proxyManager.rotateNode(); } catch {}
+      }
+
+      // 轮换账号（分散请求压力）
+      if (accountManager && tasksToProcess.indexOf(task) > 0) {
+        accountManager.rotate();
       }
 
       const result = await processTask(task, pool, outputDir, { ...opts, proxyManager });
@@ -738,6 +753,15 @@ async function main() {
       if (ts.durationMs) {
         const taskRate = ts.durationMs > 0 ? (ts.successCount / (ts.durationMs / 60000)).toFixed(1) : '0';
         console.log(`║    ${(t.task_name || t.task_id).slice(0, 28).padEnd(28)} ${formatDuration(ts.durationMs).padStart(8)} | ${ts.successCount}/${ts.totalArticles}篇 | ${taskRate}篇/分`);
+      }
+    }
+    // 账号使用统计
+    if (accountManager) {
+      console.log('╠══════════════════════════════════════════════════════════╣');
+      console.log('║  账号使用统计:');
+      for (const acc of accountManager.getStatusSummary()) {
+        const status = acc.disabled ? '(禁用)' : acc.active ? '(当前)' : '';
+        console.log(`║    ${acc.name.padEnd(16)} 请求: ${String(acc.totalRequests).padStart(5)} | 错误: ${String(acc.totalErrors).padStart(4)} (${acc.errorRate}) ${status}`);
       }
     }
     console.log('╚══════════════════════════════════════════════════════════╝');

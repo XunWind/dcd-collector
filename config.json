@@ -20,7 +20,7 @@
   },
   "batch": {
     "maxTasks": 40,
-    "concurrency": 5,
+    "concurrency": 8,
     "withinDays": 7,
     "retryThresholdPercent": 10,
     "maxScanPages": 50,
