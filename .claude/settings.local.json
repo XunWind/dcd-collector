@@ -14,7 +14,10 @@
       "Bash(ls data/dongchedi/7602625116064714777/*.json 2>/dev/null | head -5)",
       "Bash(ls data/dongchedi/7602625116064714777/*.json 2>/dev/null | head -3)",
       "Bash(node --check scripts/batch-collector.js 2>&1 && echo \"OK\")",
-      "Bash(cd D:/github/dongchedi-collector && node -e \"import\\('./scripts/batch-collector.js'\\).catch\\(e => {}\\)\" 2>&1 | head -5)"
+      "Bash(cd D:/github/dongchedi-collector && node -e \"import\\('./scripts/batch-collector.js'\\).catch\\(e => {}\\)\" 2>&1 | head -5)",
+      "Bash(wmic process:*)",
+      "Bash(cd D:/github/dongchedi-collector && grep '\"BATCH_START\"' data/dongchedi/batch.log)",
+      "Bash(cd D:/github/dongchedi-collector && node -e \"import\\('./scripts/api-client.js'\\).then\\(m => { const p = m.config.proxy; console.log\\('proxy配置:', JSON.stringify\\(p, null, 2\\)\\); }\\)\")"
     ]
   }
 }
