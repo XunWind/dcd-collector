@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd D:/github/dongchedi-collector && node -c scripts/api-client.js && echo \"api-client.js OK\" && node -c scripts/article-fetcher.js && echo \"article-fetcher.js OK\")",
+      "Bash(cd D:/github/dongchedi-collector && node scripts/batch-collector.js --dry-run -n 5 -w 30 2>&1)",
+      "Bash(cd D:/github/dongchedi-collector && node scripts/batch-collector.js -n 1 -c 1 -w 30 --max-articles 2 -o ./data/test-batch 2>&1)",
+      "Bash(mkdir -p \"C:/Users/clt/AppData/Local/ms-playwright/chromium-1208/chrome-win64\" && cp -r \"C:/Users/clt/Downloads/chrome-win64/chrome-win64/\"* \"C:/Users/clt/AppData/Local/ms-playwright/chromium-1208/chrome-win64/\")",
+      "Bash(cd D:/github/dongchedi-collector && rm -f ARTICLE_FETCHER_API.md DEV_STATUS.md SKILL.md TEST_REPORT.md TEST_SUMMARY.md USAGE_GUIDE.md check-progress.sh)",
+      "Bash(cd D:/github/dongchedi-collector/scripts && rm -f article-fetcher-simple.js collect-384.js collect-all.js collect-batch.js collect-fast.js collect-api-only.js demo-full-flow.js discover-api.js find-api.js check-tasks.js quick-test.js quick-collect.sh test-api.js test-article.js test-articles.js test-collect-task.js test-domains.js test-fetch-all.js test-full-collection.js test-full-pipeline.js)",
+      "Bash(cd D:/github/dongchedi-collector && rm -rf test-data test-data-full full-collection data/test-batch data/dongchedi/batch-state.json)",
+      "Bash(cd D:/github/dongchedi-collector && node -c scripts/batch-collector.js && echo \"语法OK\")",
+      "Bash(node --check scripts/article-fetcher.js 2>&1)",
+      "Bash(node --check scripts/batch-collector.js 2>&1)",
+      "Bash(ls data/dongchedi/7602625116064714777/*.json 2>/dev/null | head -5)",
+      "Bash(ls data/dongchedi/7602625116064714777/*.json 2>/dev/null | head -3)",
+      "Bash(node --check scripts/batch-collector.js 2>&1 && echo \"OK\")",
+      "Bash(cd D:/github/dongchedi-collector && node -e \"import\\('./scripts/batch-collector.js'\\).catch\\(e => {}\\)\" 2>&1 | head -5)"
+    ]
+  }
+}

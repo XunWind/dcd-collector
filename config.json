@@ -1,0 +1,52 @@
+{
+  "apiBaseUrl": "https://mp.dcdapp.com",
+  "articleBaseUrl": "https://www.dongchedi.com",
+  "requestInterval": 1500,
+  "taskInterval": 3000,
+  "jitter": 500,
+  "proxyPool": [],
+  "outputDir": "./data/dongchedi",
+  "pageSize": 200,
+  "maxRetries": 3,
+  "proxy": {
+    "enabled": true,
+    "clashApiUrl": "http://127.0.0.1:9097",
+    "clashProxyUrl": "http://127.0.0.1:7897",
+    "clashSecret": "1218",
+    "groupName": "🔰国外流量",
+    "useGlobalMode": true,
+    "rotateEvery": 50,
+    "rotateOnErrorCount": 3
+  },
+  "batch": {
+    "maxTasks": 40,
+    "concurrency": 5,
+    "withinDays": 7,
+    "retryThresholdPercent": 10,
+    "maxScanPages": 50,
+    "consecutiveErrorPause": 5,
+    "pauseDurationMs": 10000
+  },
+"accounts": [
+  {
+    "name": "老鳖说车",
+    "aadvid": "1828658713119884",
+    "cookie": "s_v_web_id=verify_mmf7kt7g_knBZv4q8_WSNl_4cr0_97Wd_dM3oQmAyOUid; passport_csrf_token=af244c96bb526511036e42925aa32534; passport_csrf_token_default=af244c96bb526511036e42925aa32534; passport_auth_status=1fffdf6214699fac04f49a760c627430%2C; passport_auth_status_ss=1fffdf6214699fac04f49a760c627430%2C; sid_guard=822a93051a7e5f55a4b65df62fd0a524%7C1772820576%7C5184001%7CTue%2C+05-May-2026+18%3A09%3A37+GMT; uid_tt=ec2a6d2aed804f054342ef963bd071bb; uid_tt_ss=ec2a6d2aed804f054342ef963bd071bb; sid_tt=822a93051a7e5f55a4b65df62fd0a524; sessionid=822a93051a7e5f55a4b65df62fd0a524; sessionid_ss=822a93051a7e5f55a4b65df62fd0a524; session_tlb_tag=sttt%7C16%7CgiqTBRp-X1Wktl32L9ClJP________-2Q-t2xwbJ1J3Qa_uywifSziQmQFkAQ0jQqlHOvmmRvbE%3D; is_staff_user=false; sid_ucp_v1=1.0.0-KDVjOGViNGYxYmMzOTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpx4MTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxHGgJobCIgODIyYTkzMDUxYTdlNWY1NWE0YjY1ZGY2MmZkMGE1MjQ; ssid_ucp_v1=1.0.0-KDVjOGViNGYxYmMzOTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpx4MTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxHGgJobCIgODIyYTkzMDUxYTdlNWY1NWE0YjY1ZGY2MmZkMGE1MjQ"
+  }, 
+  {
+    "name": "小严来说车",
+    "aadvid": "1850225355766219",
+    "cookie": "s_v_web_id=verify_mkzqn7wz_GCz2FXxx_iahM_4vLP_8TFu_WHiFFYpnpihN; passport_csrf_token=c7fee5c80e10960dcf77027733754eea; passport_csrf_token_default=c7fee5c80e10960dcf77027733754eea; passport_auth_status=ce86182a4e0c85dd9210f5eebd47dace%2C; passport_auth_status_ss=ce86182a4e0c85dd9210f5eebd47dace%2C; sid_guard=6692aeca6b3d3e781a12e8e9b59555ef%7C1772426147%7C5184002%7CFri%2C+01-May-2026+04%3A35%3A49+GMT; uid_tt=f8d6c0dd5f5ee9d936efc1a6b95b9ae9; uid_tt_ss=f8d6c0dd5f5ee9d936efc1a6b95b9ae9; sid_tt=6692aeca6b3d3e781a12e8e9b59555ef; sessionid=6692aeca6b3d3e781a12e8e9b59555ef; sessionid_ss=6692aeca6b3d3e781a12e8e9b59555ef; session_tlb_tag=sttt%7C15%7CZpKuyms9PngaEujptZVV7__________X2vi7wQz-6I__jcjKZL-Pa5Eq6kiEDRsb496zy0nz2BA%3D; is_staff_user=false; sid_ucp_v1=1.0.0-KDE3ZDkyOWExZGU1MjQzOWQyNDI4NTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxCjq2ABRCjp5TWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxYjNkM2U3ODFhMTJlOGU5YjU5NTU1ZWY; ssid_ucp_v1=1.0.0-KDE3ZDkyOWExZGU1MjQzOWQyNDI4NTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxCjq2ABRCjp5TWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxYjNkM2U3ODFhMTJlOGU5YjU5NTU1ZWY"
+  },
+  {
+    "name": "罗汉说车",
+    "aadvid": "1828182939925924",
+    "cookie": "s_v_web_id=verify_mkqpkj10_CXbfY2cM_l5cN_4dIx_9Vg8_5CTyuYByDwEA; passport_csrf_token=29aeccbf52c51e326dab159cab15b984; passport_csrf_token_default=29aeccbf52c51e326dab159cab15b984; sid_guard=06fa99c650d815a1086e611eb5362dfc%7C1769163358%7C5184002%7CTue%2C+24-Mar-2026+10%3A16%3A00+GMT; uid_tt=73f7b1716cbb638ad1a5df4ecda71b9a; uid_tt_ss=73f7b1716cbb638ad1a5df4ecda71b9a; sid_tt=06fa99c650d815a1086e611eb5362dfc; sessionid=06fa99c650d815a1086e611eb5362dfc; sessionid_ss=06fa99c650d815a1086e611eb5362dfc; session_tlb_tag=sttt%7C9%7CBvqZxlDYFaEIbmEetTYt_P________-d1akpt3nWHoQB_-kjomcHDVz22hXOowbDToEgwwzcMas%3D; is_staff_user=false; sid_ucp_v1=1.0.0-KGViMmFkMjBhNWQ4MGM3MzEyNzc2MmM2MDE3ZTM0NjBiYWI0Y2U0NWUKFwiZj8CwosylBBDelM3LBhivDjgCQPEHGgJobCIgMDZmYTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxkZmM; ssid_ucp_v1=1.0.0-KGViMmFkMjBhNWQ4MGM3MzEyNzc2MmM2MDE3ZTM0NjBiYWI0Y2U0NWUKFwiZj8CwosylBBDelM3LBhivDjgCQPEHGgJobCIgMDZmYTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxkZmM; tt_webid=7614003030888662590"
+  },
+  {
+    "name": "阿水说车",
+    "aadvid": "1828658474204224",
+    "cookie": "passport_csrf_token=661759c9e7cfe1871a97f429fb6044ba; passport_csrf_token_default=661759c9e7cfe1871a97f429fb6044ba; sid_guard=43df1bcbf4626e5539f016386c6ba127%7C1769259155%7C5184002%7CWed%2C+25-Mar-2026+12%3A52%3A37+GMT; uid_tt=f9419584490fcbafdec5548b5a85fd62; uid_tt_ss=f9419584490fcbafdec5548b5a85fd62; sid_tt=43df1bcbf4626e5539f016386c6ba127; sessionid=43df1bcbf4626e5539f016386c6ba127; sessionid_ss=43df1bcbf4626e5539f016386c6ba127; session_tlb_tag=sttt%7C8%7CQ98by_RiblU58BY4bGuhJ__________Ql69kb0c6C0DepOqpgSiNIvYWpBYMjtu_Z5IyTWEsT1g%3D; is_staff_user=false; sid_ucp_v1=1.0.0-KGRhMTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxhMmM5YTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxvDjgCQPEHGgJobCIgNDNkZjFiY2JmNDYyNmU1NTM5ZjAxNjM4NmM2YmExMjc; ssid_ucp_v1=1.0.0-KGRhMTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxhMmM5YTWBEfyYmaFV9tLa1cxasMR19hXpyWeXQpxvDjgCQPEHGgJobCIgNDNkZjFiY2JmNDYyNmU1NTM5ZjAxNjM4NmM2YmExMjc; s_v_web_id=verify_mksb7wa2_8v20GhQR_nrgk_4FaS_BCgX_uJAiw4QHs2Og"
+  }
+]
+}
